@@ -1,0 +1,105 @@
+{
+  "id": "9a7c4c73-2f66-4e6a-a102-b21f6ab1e001",
+  "brandColor": "#8C6CFF",
+  "icon": "https://content.powerapps.com/resource/makerx/static/pauto/images/designeroperations/scope.svg",
+  "isTrigger": false,
+  "operationName": "Shadow_sync",
+  "operationDefinition": {
+    "type": "Scope",
+    "actions": {
+      "Get_existing_blocks": {
+        "type": "OpenApiConnection",
+        "inputs": {
+          "host": {
+            "connectionName": "shared_office365",
+            "operationId": "V4CalendarGetItems",
+            "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+          },
+          "parameters": {
+            "table": "Calendar",
+            "$filter": "subject eq 'Busy - YLD' and end/dateTime ge '@{utcNow()}'",
+            "$top": 250
+          },
+          "authentication": "@parameters('$authentication')"
+        },
+        "runAfter": {}
+      },
+      "Delete_old_blocks": {
+        "type": "Foreach",
+        "foreach": "@outputs('Get_existing_blocks')?['body/value']",
+        "actions": {
+          "Delete_event": {
+            "type": "OpenApiConnection",
+            "inputs": {
+              "host": {
+                "connectionName": "shared_office365",
+                "operationId": "CalendarDeleteItem_V2",
+                "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+              },
+              "parameters": {
+                "calendar": "Calendar",
+                "event": "@items('Delete_old_blocks')?['id']"
+              },
+              "authentication": "@parameters('$authentication')"
+            },
+            "runAfter": {}
+          }
+        },
+        "runAfter": {
+          "Get_existing_blocks": ["Succeeded"]
+        }
+      },
+      "List_shadow_events": {
+        "type": "OpenApiConnection",
+        "inputs": {
+          "host": {
+            "connectionName": "shared_googlecalendar",
+            "operationId": "ListEvents",
+            "apiId": "/providers/Microsoft.PowerApps/apis/shared_googlecalendar"
+          },
+          "parameters": {
+            "calendarId": "c_b7b2cd95cf120b5b5373ec304915cd65a71378e79c164364681dc1271e1e85bd@group.calendar.google.com",
+            "timeMin": "@{utcNow()}",
+            "timeMax": "@{addDays(utcNow(), 21)}"
+          },
+          "authentication": "@parameters('$authentication')"
+        },
+        "runAfter": {
+          "Delete_old_blocks": ["Succeeded"]
+        }
+      },
+      "Create_blocks": {
+        "type": "Foreach",
+        "foreach": "@outputs('List_shadow_events')?['body/items']",
+        "actions": {
+          "Create_event": {
+            "type": "OpenApiConnection",
+            "inputs": {
+              "host": {
+                "connectionName": "shared_office365",
+                "operationId": "V4CalendarPostItem",
+                "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+              },
+              "parameters": {
+                "table": "Calendar",
+                "item/subject": "Busy - YLD",
+                "item/start": "@{formatDateTime(addSeconds(items('Create_blocks')?['start'], 0), 'yyyy-MM-ddTHH:mm:ss')}",
+                "item/end": "@{formatDateTime(addSeconds(items('Create_blocks')?['end'], 0), 'yyyy-MM-ddTHH:mm:ss')}",
+                "item/timeZone": "(UTC) Coordinated Universal Time",
+                "item/showAs": "busy",
+                "item/isReminderOn": false,
+                "item/responseRequested": false
+              },
+              "authentication": "@parameters('$authentication')"
+            },
+            "runAfter": {}
+          }
+        },
+        "runAfter": {
+          "List_shadow_events": ["Succeeded"]
+        }
+      }
+    },
+    "runAfter": {}
+  }
+}

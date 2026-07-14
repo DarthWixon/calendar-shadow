@@ -1,5 +1,16 @@
 # Stage 2: Power Automate flow (manual build)
 
+Shortcut: [stage2-flow-clipboard.json](stage2-flow-clipboard.json) contains all four
+steps as a single pasteable scope. Create the Office 365 Outlook and Google Calendar
+connections first (Connections → New connection), make a Scheduled cloud flow
+(15 min), then in the designer open the **My clipboard** tab of the add-action panel
+and press Ctrl+V with the file contents in your clipboard (classic designer; in the
+new designer use right-click → paste). Fix any connection warnings on the pasted
+actions, save, test. Operation IDs and parameter keys are from the Microsoft
+connector references; the shadow calendar ID and "Busy - YLD" title are baked in —
+edit them in the JSON if yours differ. If the Create event card pastes with empty
+fields or "Show as" rejects `busy`, re-enter those from the steps below.
+
 Runs inside the client Microsoft 365 tenant on first-party connectors only.
 Design: each run deletes all flow-owned future blocks and recreates them from the
 shadow calendar. Simple and self-healing; the flow owns every event with the block
