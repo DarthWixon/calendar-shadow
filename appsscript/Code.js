@@ -74,7 +74,9 @@ function sync() {
     let removed = 0;
     listEvents_(shadowId, timeMin, timeMax).forEach((e) => {
       const key = shadowKey_(e);
-      if (desired[key] && !matched[key]) {
+      // Title mismatch (e.g. BLOCK_TITLE was changed) counts as stale, so the
+      // block is deleted here and recreated below with the current title.
+      if (desired[key] && !matched[key] && e.summary === CONFIG.BLOCK_TITLE) {
         matched[key] = true;
       } else {
         Calendar.Events.remove(shadowId, e.id);
