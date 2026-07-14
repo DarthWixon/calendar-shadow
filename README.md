@@ -7,6 +7,14 @@ setup where the client tenant makes all event details public internally and bloc
 third-party OAuth apps, so neither event visibility settings nor commercial sync
 tools (CalendarBridge, OneCal, Reclaim) are usable.
 
+## Disclaimer
+
+Use at your own risk. This is a personal tool shared as-is, with no warranty and
+no support: if it stops syncing, double-books you, or upsets your employer or
+client, that's on you. It moves availability data between two organisations'
+systems — check both sides' policies before running it. See [LICENSE](LICENSE)
+(MIT).
+
 ## How it works
 
 ```
