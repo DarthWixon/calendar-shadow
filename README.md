@@ -39,6 +39,11 @@ Behaviour, configurable at the top of `appsscript/Code.js`:
   changes; the sync is a stateless diff, so it self-heals if you ever edit or
   delete blocks by hand.
 
+Repository layout:
+
+- `appsscript/` — stage 1: the Apps Script sync (`Code.js`) and its manifest
+- `docs/` — stage 2: Power Automate walkthrough and pasteable flow JSON
+
 ## Stage 1 — Apps Script in the employer Google account
 
 Do this once, signed in to the **employer** Google account:
@@ -78,26 +83,22 @@ Power Automate ([make.powerautomate.com](https://make.powerautomate.com)) is
 included in most Microsoft 365 licences; the Google Calendar and Office 365
 Outlook connectors are both standard tier.
 
-**Preferred: import a proven flow.** Use
-[MShekow/ng-outlook-google-calendar-sync](https://github.com/MShekow/ng-outlook-google-calendar-sync),
-a maintained Power Automate flow for Google↔Outlook sync. Configure it
-**one-way, Google → Outlook**, with the *shadow* calendar (not your real one) as
-the source. When the Google Calendar connector asks you to sign in, use the
-employer Google account; the grant goes to Microsoft's first-party connector and
-covers calendar scope only.
+Full instructions: [docs/stage2-power-automate.md](docs/stage2-power-automate.md).
+The quick path is pasting
+[docs/stage2-flow-clipboard.json](docs/stage2-flow-clipboard.json) (with its two
+placeholders filled in) into a scheduled flow via the designer's My clipboard tab.
+When the Google Calendar connector asks you to sign in, use the employer Google
+account; the grant goes to Microsoft's first-party connector and covers calendar
+scope only.
 
-**Or build it manually** — full click-by-click walkthrough in
-[docs/stage2-power-automate.md](docs/stage2-power-automate.md). In outline:
-
-1. **Recurrence** trigger: every 15 minutes.
-2. **Google Calendar – List the events on a calendar**: calendar =
-   `Busy - Employer (shadow)`, window = now → now + 21 days.
-3. **Office 365 Outlook – Get events (V4)** on your calendar for the same window,
-   filtered to subject `Busy - Employer` (these are the flow-owned events).
-4. Diff by start/end: **Create event (V4)** for shadow blocks with no Outlook
-   counterpart (subject `Busy - Employer`, Show as = Busy, reminder off, no
-   attendees) and **Delete event (V4)** for flow-owned Outlook events with no
-   shadow counterpart. Never touch events whose subject differs.
+The flow runs every 15 minutes: it deletes its own future blocks (everything
+matching the block title) and recreates them from the shadow calendar. The block
+title in the flow must exactly match `BLOCK_TITLE` in the Apps Script `CONFIG` —
+it is both the flow's ownership marker and what colleagues see. If the
+delete-and-recreate churn ever matters, the diff-based
+[MShekow/ng-outlook-google-calendar-sync](https://github.com/MShekow/ng-outlook-google-calendar-sync)
+flow is the alternative, configured one-way Google → Outlook with the shadow
+calendar as source.
 
 ### If the Google connector is blocked (tenant DLP policy)
 

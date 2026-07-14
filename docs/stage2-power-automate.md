@@ -38,8 +38,8 @@ Signed in as the client account at make.powerautomate.com:
    - Top Count: `250`
 
 3. **Apply to each** (rename `Delete old blocks`) over step 2's `value`:
-   - **Office 365 Outlook → Delete event (V4)**: Calendar id `Calendar`,
-     Id = event `Id` token.
+   - **Office 365 Outlook → Delete event (V2)** (there is no V4 delete):
+     Calendar id `Calendar`, Id = event `Id` token.
 
 4. **Google Calendar → List the events on a calendar** (after the loop, not inside)
    - Sign in with the employer Google account when prompted (grant covers calendar
