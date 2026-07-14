@@ -86,7 +86,8 @@ the source. When the Google Calendar connector asks you to sign in, use the
 employer Google account; the grant goes to Microsoft's first-party connector and
 covers calendar scope only.
 
-**Or build it manually** (simple because the source is already sanitised):
+**Or build it manually** — full click-by-click walkthrough in
+[docs/stage2-power-automate.md](docs/stage2-power-automate.md). In outline:
 
 1. **Recurrence** trigger: every 15 minutes.
 2. **Google Calendar – List the events on a calendar**: calendar =
