@@ -161,11 +161,14 @@ function getOrCreateShadowCalendar_() {
   const savedId = props.getProperty(SHADOW_ID_PROPERTY);
   if (savedId) {
     try {
-      Calendar.Calendars.get(savedId);
-      return savedId;
+      // Check the calendar list, not the calendar itself: Calendars.get can
+      // still return a soft-deleted calendar, which would swallow events.
+      const entry = Calendar.CalendarList.get(savedId);
+      if (!entry.deleted) return savedId;
     } catch (e) {
       // Calendar was deleted; fall through and recreate.
     }
+    props.deleteProperty(SHADOW_ID_PROPERTY);
   }
   const list = Calendar.CalendarList.list({ minAccessRole: 'owner' });
   const existing = (list.items || []).find(
