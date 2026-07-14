@@ -7,9 +7,12 @@ connections first (Connections → New connection), make a Scheduled cloud flow
 and press Ctrl+V with the file contents in your clipboard (classic designer; in the
 new designer use right-click → paste). Fix any connection warnings on the pasted
 actions, save, test. Operation IDs and parameter keys are from the Microsoft
-connector references; the shadow calendar ID and "Busy - YLD" title are baked in —
-edit them in the JSON if yours differ. If the Create event card pastes with empty
-fields or "Show as" rejects `busy`, re-enter those from the steps below.
+connector references. Before pasting, replace the two placeholders in the JSON:
+`<YOUR_BLOCK_TITLE>` (in two places — must match `BLOCK_TITLE` in the Apps Script
+`CONFIG`, e.g. `Busy - Acme`) and `<YOUR_SHADOW_CALENDAR_ID>` (Google Calendar →
+shadow calendar settings → "Integrate calendar" → Calendar ID, ends in
+`@group.calendar.google.com`). If the Create event card pastes with empty fields
+or "Show as" rejects `busy`, re-enter those from the steps below.
 
 Runs inside the client Microsoft 365 tenant on first-party connectors only.
 Design: each run deletes all flow-owned future blocks and recreates them from the
@@ -18,19 +21,20 @@ title and touches nothing else. If the 15-minute churn ever matters, switch to t
 diff-based flow from
 [MShekow/ng-outlook-google-calendar-sync](https://github.com/MShekow/ng-outlook-google-calendar-sync).
 
-Adjust `Busy - YLD` below if your `BLOCK_TITLE` differs. The block title and shadow
-calendar name must match the Apps Script `CONFIG`.
+`<YOUR_BLOCK_TITLE>` below means the block title from the Apps Script `CONFIG`
+(`BLOCK_TITLE`), and `<YOUR_SHADOW_CALENDAR_NAME>` the shadow calendar's name
+(`SHADOW_CALENDAR_NAME`). They must match exactly.
 
 ## Steps
 
 Signed in as the client account at make.powerautomate.com:
 
-1. **Create** → Scheduled cloud flow, name `yld-shadow-sync`, repeat every
+1. **Create** → Scheduled cloud flow, name `shadow-sync`, repeat every
    **15 minutes**.
 
 2. **Office 365 Outlook → Get events (V4)**
    - Calendar id: `Calendar`
-   - Filter Query: `subject eq 'Busy - YLD' and end/dateTime ge '@{utcNow()}'`
+   - Filter Query: `subject eq '<YOUR_BLOCK_TITLE>' and end/dateTime ge '@{utcNow()}'`
    - Top Count: `250`
 
 3. **Apply to each** (rename `Delete old blocks`) over step 2's `value`:
@@ -41,13 +45,13 @@ Signed in as the client account at make.powerautomate.com:
    - Sign in with the employer Google account when prompted (grant covers calendar
      scope only). A "blocked by policy" error here means tenant DLP blocks the
      connector — see fallback below.
-   - Calendar id: `YLD Shadow Calendar`
+   - Calendar id: `<YOUR_SHADOW_CALENDAR_NAME>` (pick it from the dropdown)
    - Time window (optional fields): min `utcNow()`, max `addDays(utcNow(), 21)`
 
 5. **Apply to each** (rename `Create blocks`) over step 4's events:
    - **Office 365 Outlook → Create event (V4)**
      - Calendar id: `Calendar`
-     - Subject: `Busy - YLD`
+     - Subject: `<YOUR_BLOCK_TITLE>`
      - Start time: `formatDateTime(addSeconds(item()?['start'], 0), 'yyyy-MM-ddTHH:mm:ss')`
      - End time: `formatDateTime(addSeconds(item()?['end'], 0), 'yyyy-MM-ddTHH:mm:ss')`
      - Time zone: `(UTC) Coordinated Universal Time`

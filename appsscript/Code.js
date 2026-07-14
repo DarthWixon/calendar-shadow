@@ -11,6 +11,8 @@
  * first sync. Everything after that is automatic.
  */
 
+// Customise these before running setup(). BLOCK_TITLE and SHADOW_CALENDAR_NAME
+// must match what the stage 2 flow filters on (see docs/stage2-power-automate.md).
 const CONFIG = {
   SHADOW_CALENDAR_NAME: 'Busy - Employer (shadow)',
   BLOCK_TITLE: 'Busy - Employer',

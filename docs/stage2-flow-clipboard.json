@@ -17,7 +17,7 @@
           },
           "parameters": {
             "table": "Calendar",
-            "$filter": "subject eq 'Busy - YLD' and end/dateTime ge '@{utcNow()}'",
+            "$filter": "subject eq '<YOUR_BLOCK_TITLE>' and end/dateTime ge '@{utcNow()}'",
             "$top": 250
           },
           "authentication": "@parameters('$authentication')"
@@ -58,7 +58,7 @@
             "apiId": "/providers/Microsoft.PowerApps/apis/shared_googlecalendar"
           },
           "parameters": {
-            "calendarId": "c_b7b2cd95cf120b5b5373ec304915cd65a71378e79c164364681dc1271e1e85bd@group.calendar.google.com",
+            "calendarId": "<YOUR_SHADOW_CALENDAR_ID>",
             "timeMin": "@{utcNow()}",
             "timeMax": "@{addDays(utcNow(), 21)}"
           },
@@ -82,7 +82,7 @@
               },
               "parameters": {
                 "table": "Calendar",
-                "item/subject": "Busy - YLD",
+                "item/subject": "<YOUR_BLOCK_TITLE>",
                 "item/start": "@{formatDateTime(addSeconds(items('Create_blocks')?['start'], 0), 'yyyy-MM-ddTHH:mm:ss')}",
                 "item/end": "@{formatDateTime(addSeconds(items('Create_blocks')?['end'], 0), 'yyyy-MM-ddTHH:mm:ss')}",
                 "item/timeZone": "(UTC) Coordinated Universal Time",
